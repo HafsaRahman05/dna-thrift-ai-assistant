@@ -1,0 +1,81 @@
+{
+  "info": {
+    "name": "DNA Thrift — WhatsApp AI Automation",
+    "description": "Endpoints for local testing of the DNA Thrift WhatsApp webhook, without needing a real WhatsApp Business account. Set {{base_url}} to http://127.0.0.1:8000 when running locally.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "verify_token", "value": "dev-verify-token" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Webhook Verification (GET)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/webhook?hub.mode=subscribe&hub.verify_token={{verify_token}}&hub.challenge=CHALLENGE_ACCEPTED",
+          "host": ["{{base_url}}"],
+          "path": ["webhook"],
+          "query": [
+            { "key": "hub.mode", "value": "subscribe" },
+            { "key": "hub.verify_token", "value": "{{verify_token}}" },
+            { "key": "hub.challenge", "value": "CHALLENGE_ACCEPTED" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Text Message — Full Query (resolves)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/webhook", "host": ["{{base_url}}"], "path": ["webhook"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [{\n    \"id\": \"1\",\n    \"changes\": [{\n      \"field\": \"messages\",\n      \"value\": {\n        \"messaging_product\": \"whatsapp\",\n        \"metadata\": {\"phone_number_id\": \"123\"},\n        \"messages\": [{\n          \"from\": \"15550001111\",\n          \"id\": \"wamid.demo1\",\n          \"timestamp\": \"1700000000\",\n          \"type\": \"text\",\n          \"text\": {\"body\": \"Hi, do you have a Nike Air Force 1 in US 9?\"}\n        }]\n      }\n    }]\n  }]\n}"
+        }
+      }
+    },
+    {
+      "name": "Text Message — Ambiguous (triggers clarification)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/webhook", "host": ["{{base_url}}"], "path": ["webhook"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [{\n    \"id\": \"1\",\n    \"changes\": [{\n      \"field\": \"messages\",\n      \"value\": {\n        \"messaging_product\": \"whatsapp\",\n        \"metadata\": {\"phone_number_id\": \"123\"},\n        \"messages\": [{\n          \"from\": \"15550002222\",\n          \"id\": \"wamid.demo2\",\n          \"timestamp\": \"1700000000\",\n          \"type\": \"text\",\n          \"text\": {\"body\": \"do you have any shoes\"}\n        }]\n      }\n    }]\n  }]\n}"
+        }
+      }
+    },
+    {
+      "name": "Category Browse Command",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/webhook", "host": ["{{base_url}}"], "path": ["webhook"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"object\": \"whatsapp_business_account\",\n  \"entry\": [{\n    \"id\": \"1\",\n    \"changes\": [{\n      \"field\": \"messages\",\n      \"value\": {\n        \"messaging_product\": \"whatsapp\",\n        \"metadata\": {\"phone_number_id\": \"123\"},\n        \"messages\": [{\n          \"from\": \"15550003333\",\n          \"id\": \"wamid.demo3\",\n          \"timestamp\": \"1700000000\",\n          \"type\": \"text\",\n          \"text\": {\"body\": \"browse\"}\n        }]\n      }\n    }]\n  }]\n}"
+        }
+      }
+    },
+    {
+      "name": "Malformed Payload (should be dropped, 200 OK)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{base_url}}/webhook", "host": ["{{base_url}}"], "path": ["webhook"] },
+        "body": { "mode": "raw", "raw": "{\n  \"not_whatsapp_shape\": true\n}" }
+      }
+    }
+  ]
+}

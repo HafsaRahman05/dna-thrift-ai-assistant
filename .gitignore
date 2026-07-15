@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments
+.venv/
+venv/
+env/
+.env
+
+# Database
+data/db/*.db
+data/db/*.sqlite3
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Media downloaded from WhatsApp at runtime
+/tmp/dna_thrift_media/
